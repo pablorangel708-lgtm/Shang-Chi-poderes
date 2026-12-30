@@ -380,7 +380,7 @@ end
 ----------------------------------------------------------------- CHAT
 local ultimaFala = 0
 local function dizer(msg)
-	if os.clock() - ultimaFala < 3 then return end
+	if os.clock() - ultimaFala < 1.5 then return end
 	ultimaFala = os.clock()
 	pcall(function()
 		if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
@@ -393,6 +393,14 @@ local function dizer(msg)
 			if say then say:FireServer(msg, "All") end
 		end
 	end)
+end
+
+local function falar(texto)
+	dizer("———``" .. texto)
+end
+
+local function agir(texto)
+	dizer(". " .. texto .. " .")
 end
 
 ----------------------------------------------------------------- PODERES
@@ -414,7 +422,7 @@ local function mira()
 end
 
 local function combo()
-	dizer("Sinta o estilo de Ta Lo!")
+	falar("Sinta o estilo de Ta Lo!")
 	tocar("combo")
 	for _, hit in ipairs({{0.18, 1}, {0.36, 6}, {0.54, 2}, {0.87, 7}}) do
 		task.delay(hit[1], function()
@@ -434,7 +442,7 @@ end
 local function rajada()
 	local _, _, root = corpo()
 	if not root then return end
-	dizer("Os Dez Aneis obedecem a mim!")
+	falar("Os Dez Anéis obedecem a mim!")
 	tocar("rajada")
 	task.delay(0.35, function()
 		local origem = aneis[1].model:GetPivot().Position
@@ -448,6 +456,7 @@ local function explosao()
 	local _, _, root = corpo()
 	if not root then return end
 	tocar("explosao")
+	agir("Libera uma explosão de energia com os Dez Anéis")
 	task.delay(0.35, function()
 		esfera(root.Position, 35 * forca(), 0.7)
 		for i = 1, 10 do
@@ -459,6 +468,7 @@ end
 
 local function onda()
 	tocar("onda")
+	agir("Golpeia o chão e solta uma onda de choque")
 	task.spawn(function()
 		task.wait(0.45)
 		for i = 1, 3 do
@@ -471,7 +481,7 @@ local function onda()
 end
 
 local function chuva()
-	dizer("Aneis, ataquem!")
+	falar("Anéis, ataquem!")
 	tocar("multiplo")
 	local alvo = mira()
 	task.spawn(function()
@@ -489,6 +499,7 @@ local function impulso()
 	if not root then return end
 	disco(root.Position - Vector3.new(0, 2.5, 0), 16 * forca(), 0.4)
 	tocar("impulso")
+	agir("Se lança para o alto com a força dos anéis")
 	pousar = os.clock()
 	hum:ChangeState(Enum.HumanoidStateType.Freefall)
 	local v = root.AssemblyLinearVelocity
@@ -500,6 +511,7 @@ local function dash()
 	if not root then return end
 	local inicio = root.Position
 	tocar("dash")
+	agir("Avança em alta velocidade")
 	local bv = Instance.new("BodyVelocity")
 	bv.MaxForce = Vector3.new(1e5, 0, 1e5)
 	bv.Velocity = root.CFrame.LookVector * 120
@@ -521,6 +533,7 @@ local function voar()
 	local _, _, root = corpo()
 	if not root then return false end
 	voando = true
+	agir("Levanta voo com os Dez Anéis")
 	pousar = nil
 	fimDaForma()
 	animAtual = nil
@@ -543,6 +556,7 @@ local function agilidade()
 	if rapido then
 		velocidadeOriginal = hum.WalkSpeed
 		hum.WalkSpeed = 34
+		agir("Acelera com agilidade sobre-humana")
 	else
 		hum.WalkSpeed = velocidadeOriginal
 	end
@@ -557,6 +571,7 @@ local function alternarBarreira()
 		Material = Enum.Material.ForceField,
 	})
 	tocar("barreira")
+	agir("Cria uma barreira de energia ao redor de si")
 	return true
 end
 
@@ -571,7 +586,7 @@ local function amplificar()
 		aura.FillTransparency = 0.7
 		aura.OutlineColor = COR_CLARA
 		aura.Parent = fx
-		dizer("Forca dos Dez Aneis!")
+		falar("Força dos Dez Anéis!")
 		tocar("poder")
 	end
 	return ampliado
@@ -768,12 +783,13 @@ acao(abaPoderes, "TELEPORTE", function()
 		local _, _, root = corpo()
 		if root then esfera(root.Position, 10, 0.4) end
 		tocar("teleporte")
+		agir("Se teletransporta usando os Dez Anéis")
 		irPara(pos)
 		esfera(pos + Vector3.new(0, 3, 0), 10, 0.4)
 	end)
 end)
 acao(abaPoderes, "PORTAL", function()
-	if #portais > 0 then fecharPortais() return end
+	if #portais > 0 then fecharPortais() agir("Fecha o portal") return end
 	pedirToque("Toque onde o portal vai sair", function(pos)
 		local _, _, root = corpo()
 		if not root then return end
@@ -782,61 +798,62 @@ acao(abaPoderes, "PORTAL", function()
 		criarPortal(hit and hit.Position or (frente - Vector3.new(0, 3, 0)))
 		criarPortal(pos)
 		tocar("portal")
+		agir("Abre um portal com os Dez Anéis")
 	end)
 end)
-local falas = {
-	"Eu sou Shang-Chi.",
-	"Nao fujo mais de quem eu sou.",
-	"Os aneis escolheram o dono deles.",
-	"Voce tem certeza que quer lutar?",
-}
-local proximaFala = 1
-acao(abaPoderes, "FALAS", function()
-	dizer(falas[proximaFala])
-	proximaFala = proximaFala % #falas + 1
-end)
-
-local function escolherModo(nome)
+local function escolherModo(nome, texto)
 	return function()
+		agir(texto)
 		modoAntes = nil
 		modo = nome
 		remotoPos = nil
 	end
 end
-acao(abaAneis, "NOS BRACOS", escolherModo("BRACOS"))
-acao(abaAneis, "ORBITAR", escolherModo("ORBITA"))
-acao(abaAneis, "ESCUDO NA FRENTE", escolherModo("ESCUDO"))
-acao(abaAneis, "AURA NAS COSTAS", escolherModo("COSTAS"))
+acao(abaAneis, "NOS BRACOS", escolherModo("BRACOS", "Recolhe os Dez Anéis nos braços"))
+acao(abaAneis, "ORBITAR", escolherModo("ORBITA", "Faz os anéis orbitarem ao seu redor"))
+acao(abaAneis, "ESCUDO NA FRENTE", escolherModo("ESCUDO", "Forma um escudo com os anéis"))
+acao(abaAneis, "AURA NAS COSTAS", escolherModo("COSTAS", "Posiciona os anéis atrás das costas"))
 acao(abaAneis, "CONTROLE REMOTO", function()
 	pedirToque("Toque onde os aneis devem ir", function(pos)
 		remotoPos = pos
+		agir("Controla os anéis à distância")
 	end)
 end)
-acao(abaAneis, "CHAMAR DE VOLTA", function() remotoPos = nil end)
+acao(abaAneis, "CHAMAR DE VOLTA", function()
+	remotoPos = nil
+	agir("Chama os anéis de volta")
+end)
 acao(abaAneis, "ANEIS MAIORES +", function() mudarTamanho(0.4) end)
 acao(abaAneis, "ANEIS MENORES -", function() mudarTamanho(-0.4) end)
 
 alternador(abaLuta, "POSTURA DE LUTA", function()
 	postura = not postura
+	if postura then agir("Assume a postura de luta") end
 	return postura
 end)
 acao(abaLuta, "FORMA DE TA LO", function()
 	if voando then return end
 	tocar("forma")
+	agir("Executa a forma de Ta Lo enquanto os anéis orbitam")
 	modoAntes, modo = modo, "ORBITA"
 	remotoPos = nil
 end)
 acao(abaLuta, "CHUTE GIRATORIO", function()
 	tocar("chute")
+	agir("Gira no ar e acerta um chute")
 	task.delay(0.35, function()
 		local _, _, root = corpo()
 		if root then disco(root.Position, 18 * forca(), 0.4) end
 	end)
 end)
-acao(abaLuta, "REVERENCIA", function() tocar("reverencia") end)
+acao(abaLuta, "REVERENCIA", function()
+	tocar("reverencia")
+	agir("Faz uma reverência")
+end)
 acao(abaLuta, "POUSO HEROICO", function()
 	tocar("pouso")
 	local _, _, root = corpo()
+	agir("Pousa com impacto no chão")
 	if root then disco(root.Position - Vector3.new(0, 2.5, 0), 20 * forca(), 0.5) end
 end)
 

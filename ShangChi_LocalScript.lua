@@ -850,13 +850,6 @@ acao(abaLuta, "REVERENCIA", function()
 	tocar("reverencia")
 	agir("Faz uma reverência")
 end)
-acao(abaLuta, "POUSO HEROICO", function()
-	tocar("pouso")
-	local _, _, root = corpo()
-	agir("Pousa com impacto no chão")
-	if root then disco(root.Position - Vector3.new(0, 2.5, 0), 20 * forca(), 0.5) end
-end)
-
 local abrir = botao(gui, "10")
 abrir.Size = UDim2.new(0, 46, 0, 46)
 abrir.Position = UDim2.new(0, 12, 0.35, 0)
@@ -902,6 +895,7 @@ ligar(RunService.Stepped, function(_, dt)
 	if pousar and t - pousar > 0.35 and hum.FloorMaterial ~= Enum.Material.Air then
 		pousar = nil
 		tocar("pouso")
+		agir("Pousa com impacto no chão")
 		disco(root.Position - Vector3.new(0, 2.5, 0), 20 * forca(), 0.5)
 	end
 
